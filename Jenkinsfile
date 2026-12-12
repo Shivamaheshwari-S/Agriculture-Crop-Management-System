@@ -37,14 +37,15 @@ pipeline {
             }
         }
 
-        stage('Test Kubernetes Connection') {
+        stage('Deploy to Kubernetes') {
             steps {
                 withCredentials([file(
                     credentialsId: 'kubeconfig-credentials',
                     variable: 'KUBECONFIG'
                 )]) {
                     bat '''
-                        "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get nodes
+                        "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout restart deployment/agriculture-backend
+                        "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout status deployment/agriculture-backend --timeout=180s
                     '''
                 }
             }
