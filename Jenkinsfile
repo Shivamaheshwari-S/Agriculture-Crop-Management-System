@@ -36,5 +36,18 @@ pipeline {
                 }
             }
         }
+
+        stage('Test Kubernetes Connection') {
+            steps {
+                withCredentials([file(
+                    credentialsId: 'kubeconfig-credentials',
+                    variable: 'KUBECONFIG'
+                )]) {
+                    bat '''
+                        "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get nodes
+                    '''
+                }
+            }
+        }
     }
 }
