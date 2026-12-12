@@ -5,7 +5,6 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                echo 'Checking out Agriculture Crop Management System'
                 checkout scm
             }
         }
@@ -19,6 +18,22 @@ pipeline {
         stage('Verify Docker Image') {
             steps {
                 bat 'docker images shivamaheshwari/agriculture-crop-management-system'
+            }
+        }
+
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_TOKEN'
+                )]) {
+                    bat '''
+                        @echo off
+                        echo %DOCKER_TOKEN%| docker login -u %DOCKER_USER% --password-stdin
+                        docker push shivamaheshwari/agriculture-crop-management-system:latest
+                    '''
+                }
             }
         }
     }
