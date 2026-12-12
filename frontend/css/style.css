@@ -1,0 +1,145 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f2f7f0;
+    color: #263629;
+    line-height: 1.6;
+}
+
+header {
+    background: #176b3a;
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h1 {
+    font-size: 25px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    background: #2e8b57;
+    padding: 10px 18px;
+    border-radius: 6px;
+}
+
+header a:hover {
+    background: #3da66b;
+}
+
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 35px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+}
+
+h2 {
+    color: #176b3a;
+    margin-bottom: 20px;
+    margin-top: 25px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 650px;
+}
+
+label {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5cc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+button {
+    background: #218c4b;
+    color: white;
+    padding: 13px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+button:hover {
+    background: #176b3a;
+}
+
+.record-card {
+    background: #f5faf4;
+    border-left: 5px solid #218c4b;
+    padding: 18px;
+    margin: 15px 0;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+}
+
+.record-card h3 {
+    color: #176b3a;
+    margin-bottom: 8px;
+}
+
+#message {
+    margin-top: 15px;
+    font-weight: bold;
+    color: #176b3a;
+}
+
+#summary {
+    background: #e8f5e9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+
+#summary p {
+    margin: 8px 0;
+}
+
+@media (max-width: 600px) {
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .container {
+        width: 94%;
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 21px;
+    }
+}

@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Irrigation Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Irrigation Management</h1>
+        <a href="dashboard.html">Back to Dashboard</a>
+    </header>
+
+    <main class="container">
+        <h2>Add Irrigation Details</h2>
+
+        <form id="irrigationForm">
+            <label for="cropId">Select Crop</label>
+            <select id="cropId" required>
+                <option value="">Select Crop</option>
+            </select>
+
+            <label for="irrigationMethod">Irrigation Method</label>
+            <select id="irrigationMethod" required>
+                <option value="">Select Method</option>
+                <option value="Drip Irrigation">Drip Irrigation</option>
+                <option value="Sprinkler Irrigation">Sprinkler Irrigation</option>
+                <option value="Surface Irrigation">Surface Irrigation</option>
+                <option value="Flood Irrigation">Flood Irrigation</option>
+            </select>
+
+            <label for="irrigationDate">Irrigation Date</label>
+            <input type="date" id="irrigationDate" required>
+
+            <label for="waterQuantity">Water Quantity (Litres)</label>
+            <input type="number" id="waterQuantity"
+                   min="0.01" step="any"
+                   placeholder="Enter water quantity" required>
+
+            <button type="submit">Save Irrigation</button>
+        </form>
+
+        <p id="message"></p>
+
+        <h2>Irrigation Records</h2>
+        <div id="irrigationRecords"></div>
+    </main>
+
+    <script>
+        const farmerData = localStorage.getItem("farmer");
+
+        if (!farmerData) {
+            window.location.href = "login.html";
+        } else {
+            const farmer = JSON.parse(farmerData);
+            const farmerId = farmer._id || farmer.id;
+
+            const cropSelect = document.getElementById("cropId");
+            const message = document.getElementById("message");
+            const records = document.getElementById("irrigationRecords");
+
+            async function loadCrops() {
+                try {
+                    const response = await fetch(`/api/crops/${farmerId}`);
+                    const crops = await response.json();
+
+                    cropSelect.innerHTML =
+                        '<option value="">Select Crop</option>';
+
+                    crops.forEach(crop => {
+                        const option = document.createElement("option");
+                        option.value = crop._id;
+                        option.textContent =
+                            `${crop.cropName} - ${crop.farmName}`;
+                        cropSelect.appendChild(option);
+                    });
+                } catch (error) {
+                    message.textContent = "Unable to load crops.";
+                }
+            }
+
+            async function loadIrrigation() {
+                try {
+                    const response = await fetch(
+                        `/api/irrigation/${farmerId}`
+                    );
+
+                    const irrigationList = await response.json();
+                    records.innerHTML = "";
+
+                    if (irrigationList.length === 0) {
+                        records.textContent =
+                            "No irrigation records found.";
+                        return;
+                    }
+
+                    irrigationList.forEach(item => {
+                        const card = document.createElement("div");
+                        card.className = "record-card";
+
+                        const heading = document.createElement("h3");
+                        heading.textContent = item.cropName;
+
+                        const details = document.createElement("p");
+                        details.textContent =
+                            `Farm: ${item.farmName} | Method: ${item.irrigationMethod} | Water: ${item.waterQuantity} Litres | Date: ${new Date(item.irrigationDate).toLocaleDateString()}`;
+
+                        card.appendChild(heading);
+                        card.appendChild(details);
+                        records.appendChild(card);
+                    });
+                } catch (error) {
+                    records.textContent =
+                        "Unable to load irrigation records.";
+                }
+            }
+
+            document.getElementById("irrigationForm")
+                .addEventListener("submit", async function(event) {
+                    event.preventDefault();
+
+                    try {
+                        const response = await fetch(
+                            `/api/crops/${farmerId}`
+                        );
+
+                        const crops = await response.json();
+
+                        const crop = crops.find(
+                            item => item._id === cropSelect.value
+                        );
+
+                        if (!crop) {
+                            message.textContent =
+                                "Please select a valid crop.";
+                            return;
+                        }
+
+                        const irrigationData = {
+                            farmerId: farmerId,
+                            farmId: crop.farmId,
+                            cropId: crop._id,
+                            farmerName: farmer.name,
+                            farmName: crop.farmName,
+                            cropName: crop.cropName,
+                            irrigationMethod:
+                                document.getElementById(
+                                    "irrigationMethod"
+                                ).value,
+                            irrigationDate:
+                                document.getElementById(
+                                    "irrigationDate"
+                                ).value,
+                            waterQuantity:
+                                Number(document.getElementById(
+                                    "waterQuantity"
+                                ).value)
+                        };
+
+                        const saveResponse = await fetch(
+                            "/api/irrigation/add",
+                            {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+                                body: JSON.stringify(irrigationData)
+                            }
+                        );
+
+                        const result = await saveResponse.json();
+
+                        if (!saveResponse.ok) {
+                            throw new Error(
+                                result.message ||
+                                "Unable to save irrigation record."
+                            );
+                        }
+
+                        message.textContent =
+                            "Irrigation details saved successfully!";
+
+                        this.reset();
+                        await loadIrrigation();
+
+                    } catch (error) {
+                        message.textContent = error.message;
+                    }
+                });
+
+            loadCrops();
+            loadIrrigation();
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fertilizer Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Fertilizer Management</h1>
+        <a href="dashboard.html">Back to Dashboard</a>
+    </header>
+
+    <main class="container">
+        <h2>Add Fertilizer Details</h2>
+
+        <form id="fertilizerForm">
+            <label for="cropId">Select Crop</label>
+            <select id="cropId" required>
+                <option value="">Select Crop</option>
+            </select>
+
+            <label for="fertilizerType">Fertilizer Type</label>
+            <input type="text" id="fertilizerType"
+                   placeholder="Enter fertilizer type" required>
+
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity"
+                   placeholder="Enter quantity" min="0.01" step="any" required>
+
+            <label for="applicationDate">Application Date</label>
+            <input type="date" id="applicationDate" required>
+
+            <button type="submit">Save Fertilizer</button>
+        </form>
+
+        <p id="message"></p>
+
+        <h2>Fertilizer Records</h2>
+        <div id="fertilizerRecords"></div>
+    </main>
+
+    <script>
+        const farmerData = localStorage.getItem("farmer");
+
+        if (!farmerData) {
+            window.location.href = "login.html";
+        } else {
+            const farmer = JSON.parse(farmerData);
+            const cropSelect = document.getElementById("cropId");
+            const message = document.getElementById("message");
+            const records = document.getElementById("fertilizerRecords");
+
+            async function loadCrops() {
+                try {
+                    const response = await fetch(
+                        `/api/crops/${farmer._id || farmer.id}`
+                    );
+
+                    const crops = await response.json();
+
+                    cropSelect.innerHTML =
+                        '<option value="">Select Crop</option>';
+
+                    crops.forEach(crop => {
+                        const option = document.createElement("option");
+                        option.value = crop._id;
+                        option.textContent =
+                            `${crop.cropName} - ${crop.farmName}`;
+                        cropSelect.appendChild(option);
+                    });
+                } catch (error) {
+                    message.textContent = "Unable to load crops.";
+                }
+            }
+
+            async function loadFertilizers() {
+                try {
+                    const response = await fetch(
+                        `/api/fertilizers/${farmer._id || farmer.id}`
+                    );
+
+                    const fertilizers = await response.json();
+
+                    records.innerHTML = "";
+
+                    if (fertilizers.length === 0) {
+                        records.textContent = "No fertilizer records found.";
+                        return;
+                    }
+
+                    fertilizers.forEach(item => {
+                        const card = document.createElement("div");
+                        card.className = "record-card";
+
+                        const heading = document.createElement("h3");
+                        heading.textContent = item.fertilizerType;
+
+                        const details = document.createElement("p");
+                        details.textContent =
+                            `Crop: ${item.cropName} | Farm: ${item.farmName} | Quantity: ${item.quantity} | Date: ${new Date(item.applicationDate).toLocaleDateString()}`;
+
+                        card.appendChild(heading);
+                        card.appendChild(details);
+                        records.appendChild(card);
+                    });
+                } catch (error) {
+                    records.textContent = "Unable to load fertilizer records.";
+                }
+            }
+
+            document.getElementById("fertilizerForm")
+                .addEventListener("submit", async function(event) {
+                    event.preventDefault();
+
+                    const selectedCrop = cropSelect.value;
+
+                    if (!selectedCrop) {
+                        message.textContent = "Please select a crop.";
+                        return;
+                    }
+
+                    try {
+                        const cropResponse = await fetch(
+                            `/api/crops/${farmer._id || farmer.id}`
+                        );
+
+                        const crops = await cropResponse.json();
+
+                        const crop = crops.find(
+                            item => item._id === selectedCrop
+                        );
+
+                        if (!crop) {
+                            message.textContent = "Selected crop not found.";
+                            return;
+                        }
+
+                        const fertilizerData = {
+                            farmerId: farmer._id || farmer.id,
+                            farmId: crop.farmId,
+                            cropId: crop._id,
+                            farmerName: farmer.name,
+                            farmName: crop.farmName,
+                            cropName: crop.cropName,
+                            fertilizerType:
+                                document.getElementById("fertilizerType").value,
+                            quantity:
+                                Number(document.getElementById("quantity").value),
+                            applicationDate:
+                                document.getElementById("applicationDate").value
+                        };
+
+                        const response = await fetch("/api/fertilizers/add", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(fertilizerData)
+                        });
+
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(result.message || "Failed to save.");
+                        }
+
+                        message.textContent =
+                            "Fertilizer details saved successfully!";
+
+                        this.reset();
+                        await loadFertilizers();
+
+                    } catch (error) {
+                        message.textContent = error.message;
+                    }
+                });
+
+            loadCrops();
+            loadFertilizers();
+        }
+    </script>
+
+</body>
+</html>

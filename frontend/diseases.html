@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Disease Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Crop Disease Management</h1>
+        <a href="dashboard.html">Back to Dashboard</a>
+    </header>
+
+    <main class="container">
+        <h2>Report Crop Disease</h2>
+
+        <form id="diseaseForm">
+            <label for="cropId">Select Crop</label>
+            <select id="cropId" required>
+                <option value="">Select Crop</option>
+            </select>
+
+            <label for="diseaseName">Disease Name</label>
+            <input type="text" id="diseaseName"
+                   placeholder="Enter disease name" required>
+
+            <label for="symptoms">Symptoms</label>
+            <textarea id="symptoms"
+                      placeholder="Describe disease symptoms"
+                      required></textarea>
+
+            <label for="treatment">Treatment</label>
+            <textarea id="treatment"
+                      placeholder="Enter treatment details"
+                      required></textarea>
+
+            <label for="detectionDate">Detection Date</label>
+            <input type="date" id="detectionDate" required>
+
+            <button type="submit">Save Disease Record</button>
+        </form>
+
+        <p id="message"></p>
+
+        <h2>Disease Records</h2>
+        <div id="diseaseRecords"></div>
+    </main>
+
+    <script>
+        const farmerData = localStorage.getItem("farmer");
+
+        if (!farmerData) {
+            window.location.href = "login.html";
+        } else {
+            const farmer = JSON.parse(farmerData);
+            const farmerId = farmer._id || farmer.id;
+
+            const cropSelect = document.getElementById("cropId");
+            const message = document.getElementById("message");
+            const records = document.getElementById("diseaseRecords");
+
+            async function loadCrops() {
+                try {
+                    const response = await fetch(`/api/crops/${farmerId}`);
+                    const crops = await response.json();
+
+                    cropSelect.innerHTML =
+                        '<option value="">Select Crop</option>';
+
+                    crops.forEach(crop => {
+                        const option = document.createElement("option");
+                        option.value = crop._id;
+                        option.textContent =
+                            `${crop.cropName} - ${crop.farmName}`;
+                        cropSelect.appendChild(option);
+                    });
+
+                } catch (error) {
+                    message.textContent = "Unable to load crops.";
+                }
+            }
+
+            async function loadDiseases() {
+                try {
+                    const response = await fetch(`/api/diseases/${farmerId}`);
+                    const diseases = await response.json();
+
+                    records.innerHTML = "";
+
+                    if (diseases.length === 0) {
+                        records.textContent = "No disease records found.";
+                        return;
+                    }
+
+                    diseases.forEach(item => {
+                        const card = document.createElement("div");
+                        card.className = "record-card";
+
+                        const heading = document.createElement("h3");
+                        heading.textContent = item.diseaseName;
+
+                        const details = document.createElement("p");
+                        details.textContent =
+                            `Crop: ${item.cropName} | Farm: ${item.farmName} | Date: ${new Date(item.detectionDate).toLocaleDateString()}`;
+
+                        const symptoms = document.createElement("p");
+                        symptoms.textContent = `Symptoms: ${item.symptoms}`;
+
+                        const treatment = document.createElement("p");
+                        treatment.textContent = `Treatment: ${item.treatment}`;
+
+                        card.appendChild(heading);
+                        card.appendChild(details);
+                        card.appendChild(symptoms);
+                        card.appendChild(treatment);
+
+                        records.appendChild(card);
+                    });
+
+                } catch (error) {
+                    records.textContent = "Unable to load disease records.";
+                }
+            }
+
+            document.getElementById("diseaseForm")
+                .addEventListener("submit", async function(event) {
+                    event.preventDefault();
+
+                    try {
+                        const response = await fetch(`/api/crops/${farmerId}`);
+                        const crops = await response.json();
+
+                        const crop = crops.find(
+                            item => item._id === cropSelect.value
+                        );
+
+                        if (!crop) {
+                            message.textContent = "Please select a valid crop.";
+                            return;
+                        }
+
+                        const diseaseData = {
+                            farmerId: farmerId,
+                            farmId: crop.farmId,
+                            cropId: crop._id,
+                            farmerName: farmer.name,
+                            farmName: crop.farmName,
+                            cropName: crop.cropName,
+                            diseaseName:
+                                document.getElementById("diseaseName").value,
+                            symptoms:
+                                document.getElementById("symptoms").value,
+                            treatment:
+                                document.getElementById("treatment").value,
+                            detectionDate:
+                                document.getElementById("detectionDate").value
+                        };
+
+                        const saveResponse = await fetch("/api/diseases/add", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(diseaseData)
+                        });
+
+                        const result = await saveResponse.json();
+
+                        if (!saveResponse.ok) {
+                            throw new Error(
+                                result.message || "Unable to save disease record."
+                            );
+                        }
+
+                        message.textContent =
+                            "Disease record saved successfully!";
+
+                        this.reset();
+                        await loadDiseases();
+
+                    } catch (error) {
+                        message.textContent = error.message;
+                    }
+                });
+
+            loadCrops();
+            loadDiseases();
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Login - AgriManage</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>🌱 AgriManage</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="register.html">Register</a>
+    </nav>
+</header>
+
+<section class="container">
+    <h2>Farmer Login</h2>
+
+    <form id="loginForm">
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter Email"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter Password"
+            required
+        >
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p id="message"></p>
+
+    <p>
+        Don't have an account?
+        <a href="register.html">Register here</a>
+    </p>
+</section>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const farmer = {
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value
+    };
+
+    const message = document.getElementById("message");
+
+    try {
+        const response = await fetch("/api/farmers/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(farmer)
+        });
+
+        const result = await response.json();
+
+        message.textContent = result.message;
+
+        if (response.ok) {
+            localStorage.setItem(
+                "farmer",
+                JSON.stringify(result.farmer)
+            );
+
+            window.location.href = "dashboard.html";
+        }
+
+    } catch (error) {
+        message.textContent = "Unable to connect to server.";
+    }
+});
+</script>
+
+</body>
+</html>

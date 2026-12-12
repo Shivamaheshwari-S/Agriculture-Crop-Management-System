@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Management - AgriManage</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>🌱 AgriManage</h1>
+    <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html">Home</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </nav>
+</header>
+
+<section class="container">
+    <h2>Farm Management</h2>
+
+    <form id="farmForm">
+        <input type="text" id="farmName"
+               placeholder="Farm Name" required>
+
+        <input type="text" id="location"
+               placeholder="Farm Location" required>
+
+        <input type="number" id="farmSize"
+               placeholder="Farm Size (acres)" min="0.1"
+               step="0.1" required>
+
+        <select id="soilType" required>
+            <option value="">Select Soil Type</option>
+            <option value="Red Soil">Red Soil</option>
+            <option value="Black Soil">Black Soil</option>
+            <option value="Alluvial Soil">Alluvial Soil</option>
+            <option value="Sandy Soil">Sandy Soil</option>
+            <option value="Clay Soil">Clay Soil</option>
+            <option value="Loamy Soil">Loamy Soil</option>
+        </select>
+
+        <button type="submit">Add Farm</button>
+    </form>
+
+    <p id="message"></p>
+
+    <h2>My Farms</h2>
+    <div id="farmList"></div>
+</section>
+
+<script>
+const farmerData = localStorage.getItem("farmer");
+
+if (!farmerData) {
+    window.location.href = "login.html";
+}
+
+const farmer = JSON.parse(farmerData);
+
+function logout() {
+    localStorage.removeItem("farmer");
+    window.location.href = "login.html";
+}
+
+// Add Farm
+document.getElementById("farmForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const farm = {
+        farmerId: farmer.id,
+        farmName: document.getElementById("farmName").value,
+        farmerName: farmer.name,
+        location: document.getElementById("location").value,
+        farmSize: Number(document.getElementById("farmSize").value),
+        soilType: document.getElementById("soilType").value
+    };
+
+    try {
+        const response = await fetch("/api/farms/add", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(farm)
+        });
+
+        const result = await response.json();
+
+        document.getElementById("message").textContent =
+            result.message;
+
+        if (response.ok) {
+            document.getElementById("farmForm").reset();
+            loadFarms();
+        }
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Unable to connect to server.";
+    }
+});
+
+// Display Farms
+async function loadFarms() {
+    try {
+        const response = await fetch(
+            "/api/farms/" + farmer.id
+        );
+
+        const farms = await response.json();
+
+        const farmList = document.getElementById("farmList");
+        farmList.innerHTML = "";
+
+        if (farms.length === 0) {
+            farmList.textContent = "No farms added yet.";
+            return;
+        }
+
+        farms.forEach(farm => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = farm.farmName;
+
+            const details = document.createElement("p");
+            details.textContent =
+                "Farmer: " + farm.farmerName +
+                " | Location: " + farm.location +
+                " | Size: " + farm.farmSize + " acres" +
+                " | Soil: " + farm.soilType;
+
+            card.appendChild(heading);
+            card.appendChild(details);
+            farmList.appendChild(card);
+        });
+
+    } catch (error) {
+        document.getElementById("farmList").textContent =
+            "Unable to load farms.";
+    }
+}
+
+loadFarms();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard - AgriManage</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>🌱 AgriManage</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </nav>
+</header>
+
+<section class="container">
+    <h2>Farmer Dashboard</h2>
+
+    <h3 id="welcomeMessage">Welcome, Farmer!</h3>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Farm Management</h3>
+            <p>Manage your farm details.</p>
+            <a href="farms.html">Open</a>
+        </div>
+
+        <div class="card">
+            <h3>Crop Management</h3>
+            <p>Manage your cultivated crops.</p>
+            <a href="crops.html">Open</a>
+        </div>
+
+        <div class="card">
+            <h3>Irrigation Management</h3>
+            <p>Manage irrigation information.</p>
+            <a href="irrigation.html">Open</a>
+        </div>
+
+        <div class="card">
+            <h3>Fertilizer Management</h3>
+            <p>Manage fertilizer details.</p>
+            <a href="fertilizers.html">Open</a>
+        </div>
+
+        <div class="card">
+            <h3>Crop Disease Management</h3>
+            <p>Record crop diseases and treatments.</p>
+            <a href="diseases.html">Open</a>
+        </div>
+
+        <div class="card">
+            <h3>Reports and Activity</h3>
+            <p>View system reports and activities.</p>
+            <a href="reports.html">Open</a>
+        </div>
+    </div>
+</section>
+
+<script>
+const farmerData = localStorage.getItem("farmer");
+
+if (!farmerData) {
+    window.location.href = "login.html";
+} else {
+    const farmer = JSON.parse(farmerData);
+
+    document.getElementById("welcomeMessage").textContent =
+        "Welcome, " + farmer.name + "!";
+}
+
+function logout() {
+    localStorage.removeItem("farmer");
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>
