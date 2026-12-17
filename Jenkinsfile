@@ -31,7 +31,10 @@ pipeline {
                     bat '''
                         @echo off
                         echo %DOCKER_TOKEN%| docker login -u %DOCKER_USER% --password-stdin
+                        if errorlevel 1 exit /b 1
+
                         docker push shivamaheshwari/agriculture-crop-management-system:latest
+                        if errorlevel 1 exit /b 1
                     '''
                 }
             }
@@ -44,8 +47,26 @@ pipeline {
                     variable: 'KUBECONFIG'
                 )]) {
                     bat '''
-                        "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout restart deployment/agriculture-backend
-                        "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout status deployment/agriculture-backend --timeout=180s
+                        @echo off
+
+                        set KUBECTL="C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe"
+
+                        echo Checking Kubernetes connection...
+                        %KUBECTL% get nodes
+                        if errorlevel 1 exit /b 1
+
+                        echo Restarting backend deployment...
+                        %KUBECTL% rollout restart deployment/agriculture-backend
+                        if errorlevel 1 exit /b 1
+
+                        echo Waiting for deployment rollout...
+                        %KUBECTL% rollout status deployment/agriculture-backend --timeout=300s
+                        if errorlevel 1 exit /b 1
+
+                        echo Checking deployment availability...
+                        %KUBECTL% get deployment agriculture-backend
+
+                        echo Kubernetes deployment completed successfully!
                     '''
                 }
             }
